@@ -49,6 +49,7 @@ src/
 ## Conteúdo
 
 Textos, capítulos, perguntas e equipe ficam em `src/scripts/content.ts`. Alguns ainda são provisórios, como no mockup (Lorem ipsum e links `#` marcados com `TODO`).
+
 ---
 
 "Limbus Company", "Leviathan" e "Distortion Detective" são marcas registradas da Project Moon Co., Ltd.
