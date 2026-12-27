@@ -1,0 +1,14 @@
+// Cloudflare Workers deploy, as in the team's site (i-ribas/clt-district-website).
+// `npm run deploy` builds into dist/ and publishes it as static assets.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "clt-district-website",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true,
+  },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+}

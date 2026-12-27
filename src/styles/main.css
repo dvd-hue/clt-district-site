@@ -1,0 +1,224 @@
+@import 'tailwindcss';
+
+/* Dark mode follows the `dark` class on <html> (src/scripts/theme.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens, taken from the "Claro" and "Escuro" frames
+   --------------------------------------------------------------------------- */
+@theme {
+  --font-inter: 'Inter', system-ui, sans-serif;
+  --font-inria: 'Inria Sans', 'Inter', system-ui, sans-serif;
+
+  /* Below this width the navbar collapses into the hamburger menu (layout.ts). */
+  --breakpoint-nav: 1100px;
+
+  --color-header: #2f4daf;
+  --color-header-dark: #273f8c;
+  --color-navy: #23336f;
+  --color-gold: #e3b202;
+  --color-dest-laran: #e5be31;
+  --color-card-back: #354a92;
+  --color-card-role: #3e5bc2;
+  --color-sheet: #1d1e22;
+  --color-page-dark: #2c2d32;
+}
+
+/* Colours that change with the theme: `bg-banner-yellow`, `text-faq-q`, ... */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-banner-yellow: var(--yellow);
+  --color-banner-green: var(--green);
+  --color-title-green: var(--green-title);
+  --color-stripe: var(--stripe);
+  --color-book-back: var(--book-back);
+  --color-book-cover: var(--book-cover);
+  --color-book-page-1: var(--book-page-1);
+  --color-book-page-2: var(--book-page-2);
+  --color-book-page-3: var(--book-page-3);
+  --color-book-title: var(--book-title);
+  --color-faq-title: var(--faq-title);
+  --color-faq-sub: var(--faq-sub);
+  --color-faq-rule: var(--faq-rule);
+  --color-faq-q: var(--faq-q);
+  --color-faq-a: var(--faq-a);
+  --color-card: var(--card);
+  --color-card-name: var(--card-name);
+  --color-footer: var(--footer);
+  --color-dot: var(--dot);
+  --color-dot-active: var(--dot-active);
+}
+
+:root {
+  --page-bg: #e9e9e9;
+  --ink: #000;
+  --yellow: #e5be31;
+  --green: #679a39;
+  --green-title: #659839;
+  --stripe: #4464cd;
+  --book-back: #2f4daf;
+  --book-cover: #4464cd;
+  --book-page-1: #d9d9d9;
+  --book-page-2: #ccc;
+  --book-page-3: #d9d9d9;
+  --book-title: #fff;
+  --faq-title: #000;
+  --faq-sub: #535353;
+  --faq-rule: #4464cd;
+  --faq-q: #2f4daf;
+  --faq-a: #535353;
+  --card: #3e5bc2;
+  --card-name: #e4b302;
+  --footer: #2f4daf;
+  --dot: #999;
+  --dot-active: #242424;
+}
+
+:root.dark {
+  --page-bg: #2c2d32;
+  --ink: #fff;
+  --yellow: #bda44a;
+  --green: #42701a;
+  --green-title: #42701a;
+  --stripe: #273f8c;
+  --book-back: #1e2e60;
+  --book-cover: #31468b;
+  --book-page-1: #fff;
+  --book-page-2: #c2c2c2;
+  --book-page-3: #c2c2c2;
+  --book-title: #c2c2c2;
+  --faq-title: #e0e7ff;
+  --faq-sub: #c2c2c2;
+  --faq-rule: #3d63e0;
+  --faq-q: #5070d5;
+  --faq-a: #fff;
+  --card: #273f8c;
+  --card-name: #bda44a;
+  --footer: #273f8c;
+  --dot: #6b6c72;
+  --dot-active: #e0e7ff;
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------------- */
+@layer base {
+  /* No page scroll: sections swap in place (see .section). */
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  html {
+    background: var(--page-bg);
+  }
+
+  body {
+    font-family: var(--font-inter);
+    line-height: normal;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* The compositions size every image themselves. */
+  img {
+    max-width: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-dest-laran);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Section swap
+   --------------------------------------------------------------------------- */
+@layer components {
+  /* The page never scrolls: every section fills the screen in the same place
+     and only the current one is shown (navigation.ts swaps them). A swap looks
+     like a scroll: sections before the current one wait shifted up, sections
+     after it shifted down, so the outgoing content slides away and fades out
+     while the incoming content slides in from the other side and fades in.
+     Backgrounds live in their own fixed layer and only cross-fade. */
+  .section {
+    --section-shift: 22svh;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.35s ease-in,
+      translate 0.45s cubic-bezier(0.55, 0, 0.75, 0.3),
+      visibility 0s linear 0.45s;
+  }
+
+  .section-above {
+    translate: 0 calc(-1 * var(--section-shift));
+  }
+
+  .section-below {
+    translate: 0 var(--section-shift);
+  }
+
+  .section-current {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition:
+      opacity 0.5s ease-out 0.2s,
+      translate 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.15s,
+      visibility 0s linear 0s;
+  }
+
+  /* Fixed background layer (components/backgrounds.ts). The home background is
+     the base, always shown; the current section's background fades in over it. */
+  .bg-layer {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  .bg-layer-shown {
+    opacity: 1;
+  }
+
+  .bg-layer-base {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* Fade only: no sliding. */
+    .section {
+      --section-shift: 0px;
+    }
+
+    .section,
+    .section-current {
+      transition-delay: 0s;
+      transition-duration: 0.2s, 0s, 0s;
+    }
+
+    .bg-layer {
+      transition: opacity 0.2s linear;
+    }
+  }
+
+  /* Chapter lists of the webcomics: their own scrollbar, in the comic's colour. */
+  .chapter-scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--comic-thumb) #000;
+  }
+
+  .chapter-scroll::-webkit-scrollbar {
+    width: 13px;
+  }
+
+  .chapter-scroll::-webkit-scrollbar-track {
+    background: #000;
+  }
+
+  .chapter-scroll::-webkit-scrollbar-thumb {
+    background: var(--comic-thumb);
+    border: 1px solid #000;
+  }
+}
